@@ -1,0 +1,9 @@
+name: astrbot_plugin_randomcp
+desc: 随机CP配对插件 - rcp/rcpm/rcpg 随机抽人组CP并生成cp梗文字，全部静默版（只写名字不真实@），支持双人和三人修罗场模板
+version: 1.1.0
+author: 菌菌
+repo: https://github.com/ff302dq-cyber/randomCP
+display_name: 随机CP配对
+short_desc: rcp 随机抽人组CP，生成cp梗文字
+support_platforms:
+  - aiocqhttp

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 底：圆角六边形；上面是两颗被命运之线拴在一起的骰子：随机 + CP -->
+  <path d="M 256.0 20.0 L 460.4 138.0 L 460.4 374.0 L 256.0 492.0 L 51.6 374.0 L 51.6 138.0 Z" fill="#159A8C" stroke="#159A8C" stroke-width="40" stroke-linejoin="round"/>
+  <g transform="translate(0 -24)">
+  <g transform="translate(176 300) rotate(-14)"><rect x="-68.0" y="-68.0" width="136" height="136" rx="32" fill="#FFFFFF"/><circle cx="-38" cy="-38" r="14" fill="#0F6E64"/><circle cx="0" cy="0" r="14" fill="#0F6E64"/><circle cx="38" cy="38" r="14" fill="#0F6E64"/></g>
+  <g transform="translate(336 300) rotate(14)"><rect x="-68.0" y="-68.0" width="136" height="136" rx="32" fill="#D8F3EE"/><circle cx="-38" cy="-38" r="14" fill="#0F6E64"/><circle cx="38" cy="38" r="14" fill="#0F6E64"/></g>
+  <!-- 命运的线：从两颗骰子上方绕出来，在中间打一个圈 -->
+  <path d="M 196 236 C 196 150, 250 132, 270 170 C 284 198, 236 206, 242 170 C 250 128, 316 146, 316 236"
+        fill="none" stroke="#FFC94A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
