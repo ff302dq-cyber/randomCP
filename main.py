@@ -1,5 +1,6 @@
 import re
 import random
+import time
 from astrbot.api.event import filter, AstrMessageEvent
 from astrbot.api.star import Context, Star, register
 from astrbot.api import AstrBotConfig
@@ -22,19 +23,20 @@ DEFAULT_AI_PROMPT = """你是一个专业的八卦小报标题写手，擅长编
 - 可以用的元素：偷拍、截图曝光、手滑误发、聊天记录泄露、外卖订单暴露、快递被拆、朋友圈社死、被抓包、监控拍到、知情人士爆料等
 
 示例（学这个味道，不要照抄）：
-劲爆！{A}在工作群手滑分享了名为「{B}专属调教指南.pdf」的文件，虽然10秒内撤回，但已有三百人下载传阅！
+劲爆！{A}在工作群手滑分享了名为“{B}专属调教指南.pdf”的文件，虽然10秒内撤回，但已有三百人下载传阅！
 独家！{A}的情趣用品订单被曝光，收货地址赫然是{B}家！
 震惊！{A}和{B}的合照被{C}PS成了婚纱照发到朋友圈，点赞数已突破四位数！
 有人在凌晨三点看到{A}从{B}家出来的，手里揣着{B}的胸罩！"""
 
 
-@register("astrbot_plugin_randomcp", "菌菌", "随机CP配对插件", "1.1.0")
+@register("astrbot_plugin_randomcp", "菌菌", "随机CP配对插件", "1.2.0", "https://github.com/ff302dq-cyber/randomCP")
 class RandomCPPlugin(Star):
     def __init__(self, context: Context, config: AstrBotConfig):
         super().__init__(context)
         self.config = config
         self.recent_pairs: list[tuple] = []
         self.recent_templates: list[str] = []
+        self._last_rcp: dict[str, float] = {}  # 每个群上一次抽 CP 的时间，冷却用
 
     def _parse_pool(self) -> list[dict]:
         """解析CP池，每项格式为 'QQ号,名字'"""
@@ -333,8 +335,30 @@ class RandomCPPlugin(Star):
             result = result.replace("{" + key + "}", name)
         return result
 
+    def _cooldown_left(self, event: AstrMessageEvent) -> float:
+        """rcp/rcpm/rcpg 共用一个冷却，按群算（私聊按人算）。返回还剩几秒，0 表示可以抽"""
+        try:
+            cd = float(self.config.get("cooldown_seconds", 10) or 0)
+        except (TypeError, ValueError):
+            cd = 10.0
+        if cd <= 0:
+            return 0.0
+        key = str(event.get_group_id() or f"p{event.get_sender_id()}")
+        left = cd - (time.time() - self._last_rcp.get(key, 0.0))
+        if left > 0:
+            return left
+        self._last_rcp[key] = time.time()
+        return 0.0
+
     async def _do_rcp(self, event: AstrMessageEvent, pool_mode: str = "tiangan"):
         """核心逻辑：随机CP配对（静默版：用名字替换，不真实@人）"""
+        left = self._cooldown_left(event)
+        if left > 0:
+            # 冷却期间的指令直接丢掉，不排队、不留到冷却结束后
+            event.stop_event()
+            if not self.config.get("cooldown_silent", True):
+                yield event.chain_result(self._reply_chain(event, f"月老还在打结，{int(left) + 1} 秒后再抽。"))
+            return
         tiangan_pool = self._parse_pool()
         member_pool = self._parse_member_pool()
         pool = self._build_pool(pool_mode)
